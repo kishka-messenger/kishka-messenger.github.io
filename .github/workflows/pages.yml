@@ -1,0 +1,61 @@
+# Покладіть цей файл у репозиторій kishka-messenger/kishka-messenger.github.io як  .github/workflows/pages.yml
+# Він забирає код з основного репозиторію Kishka (має бути ПУБЛІЧНИМ) і збирає сайт Kishka Messenger:
+#   https://kishka-messenger.github.io/                    — ВЕБ-ВЕРСІЯ Kishka Messenger (вхід, чати, файли, Gemini, ChatGPT, профіль)
+#   https://kishka-messenger.github.io/ID/153663           — посилання на профіль: показує ім'я й аватарку, відкриває застосунок або веб-версію
+#   https://kishka-messenger.github.io/blox/               — KishkaBlox (вхід і гра в браузері; гра працює з сервісом Kishka-blox на Render)
+# Адреса kishka_messenger.github.io (з підкресленням) НЕМОЖЛИВА: імена на GitHub не містять «_». Тому організація називається kishka-messenger.
+# ОБОВ'ЯЗКОВО: Settings -> Pages -> Build and deployment -> Source = «GitHub Actions» (інакше буде 404 «File not found»).
+# Оновлення: Actions -> «Сайт Kishka Messenger (GitHub Pages)» -> Run workflow (або само щодоби о 03:00 UTC, і при кожному push у цей репозиторій).
+name: Сайт Kishka Messenger (GitHub Pages)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: mukhalkivbohdancats-dev/Kishka
+          path: src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Зібрати сайт Kishka Messenger
+        env:
+          # Адреса сервісу Kishka-blox на Render (Dashboard -> Kishka-blox -> угорі адреса виду https://kishka-blox.onrender.com).
+          # Якщо Render дав іншу адресу — змініть тут (або створіть у цьому репозиторії змінну Actions KISHKA_BLOX_SERVER).
+          KISHKA_BLOX_SERVER: ${{ vars.KISHKA_BLOX_SERVER || 'https://kishka-blox.onrender.com' }}
+          KISHKA_SERVER: ${{ vars.KISHKA_SERVER || 'https://kishka.onrender.com' }}
+          KISHKA_SITE: ${{ vars.KISHKA_SITE || 'https://kishka-messenger.github.io' }}
+          KISHKA_BLOX_SITE: ${{ vars.KISHKA_BLOX_SITE || 'https://kishka-messenger.github.io/blox/' }}
+        run: |
+          node src/web/build-site.js --src src --out _site --layout messenger
+          test -f _site/index.html || { echo "У зібраному сайті немає index.html"; exit 1; }
+          test -f _site/blox/game.html || { echo "У зібраному сайті немає blox/game.html (KishkaBlox)"; exit 1; }
+          test -f _site/app.js || { echo "У зібраному сайті немає app.js (веб-версії месенджера)"; exit 1; }
+          test -f _site/404.html || { echo "Немає 404.html: посилання .../ID/<число> не працюватимуть"; exit 1; }
+          ls -la _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
