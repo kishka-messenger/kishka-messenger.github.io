@@ -2,7 +2,7 @@
 # Він забирає код з основного репозиторію Kishka (має бути ПУБЛІЧНИМ) і збирає сайт Kishka Messenger:
 #   https://kishka-messenger.github.io/                    — ВЕБ-ВЕРСІЯ Kishka Messenger (вхід, чати, файли, Gemini, ChatGPT, профіль)
 #   https://kishka-messenger.github.io/ID/153663           — посилання на профіль: показує ім'я й аватарку, відкриває застосунок або веб-версію
-#   https://kishka-messenger.github.io/blox/               — KishkaBlox (вхід і гра в браузері; гра працює з сервісом Kishka-blox на Render)
+#   https://kishka-messenger.github.io/blox/               — KishkaBlox (вхід і гра в браузері; гра працює з сервером Kishka на Render)
 # Адреса kishka_messenger.github.io (з підкресленням) НЕМОЖЛИВА: імена на GitHub не містять «_». Тому організація називається kishka-messenger.
 # ОБОВ'ЯЗКОВО: Settings -> Pages -> Build and deployment -> Source = «GitHub Actions» (інакше буде 404 «File not found»).
 # Оновлення: Actions -> «Сайт Kishka Messenger (GitHub Pages)» -> Run workflow (або само щодоби о 03:00 UTC, і при кожному push у цей репозиторій).
@@ -40,9 +40,9 @@ jobs:
           node-version: '20'
       - name: Зібрати сайт Kishka Messenger
         env:
-          # Адреса сервісу Kishka-blox на Render (Dashboard -> Kishka-blox -> угорі адреса виду https://kishka-blox.onrender.com).
-          # Якщо Render дав іншу адресу — змініть тут (або створіть у цьому репозиторії змінну Actions KISHKA_BLOX_SERVER).
-          KISHKA_BLOX_SERVER: ${{ vars.KISHKA_BLOX_SERVER || 'https://kishka-blox.onrender.com' }}
+          # Сервер гри: порожньо = береться з web/web-config.js (основний сервер Kishka). Окремий сервіс Kishka-blox — лише на платному плані Render:
+          # тоді створіть змінну Actions KISHKA_BLOX_SERVER з його адресою.
+          KISHKA_BLOX_SERVER: ${{ vars.KISHKA_BLOX_SERVER || '' }}
           KISHKA_SERVER: ${{ vars.KISHKA_SERVER || 'https://kishka.onrender.com' }}
           KISHKA_SITE: ${{ vars.KISHKA_SITE || 'https://kishka-messenger.github.io' }}
           KISHKA_BLOX_SITE: ${{ vars.KISHKA_BLOX_SITE || 'https://kishka-messenger.github.io/blox/' }}
