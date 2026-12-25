@@ -2,7 +2,8 @@
 # Він забирає код з основного репозиторію Kishka (має бути ПУБЛІЧНИМ) і збирає сайт Kishka Messenger:
 #   https://kishka-messenger.github.io/                    — ВЕБ-ВЕРСІЯ Kishka Messenger (вхід, чати, файли, Gemini, ChatGPT, профіль)
 #   https://kishka-messenger.github.io/ID/153663           — посилання на профіль: показує ім'я й аватарку, відкриває застосунок або веб-версію
-#   https://kishka-messenger.github.io/blox/               — KishkaBlox (вхід і гра в браузері; гра працює з сервером Kishka на Render)
+#   https://kishka-messenger.github.io/blox/               — відкриває вкладку KishkaBlox веб-месенджера (окремого сайту KishkaBlox немає); ігри (Realistic cars, SCP: Laboratory) лежать у /blox/
+#   https://kishka-messenger.github.io/download.html       — САМА качає найновіший Kishka Messenger APK з розділу Releases репозиторію Kishka (+ кнопка «Усі релізи»)
 # Адреса kishka_messenger.github.io (з підкресленням) НЕМОЖЛИВА: імена на GitHub не містять «_». Тому організація називається kishka-messenger.
 # ОБОВ'ЯЗКОВО: Settings -> Pages -> Build and deployment -> Source = «GitHub Actions» (інакше буде 404 «File not found»).
 # Оновлення: Actions -> «Сайт Kishka Messenger (GitHub Pages)» -> Run workflow (або само щодоби о 03:00 UTC, і при кожному push у цей репозиторій).
@@ -52,6 +53,9 @@ jobs:
           test -f _site/blox/game.html || { echo "У зібраному сайті немає blox/game.html (KishkaBlox)"; exit 1; }
           test -f _site/app.js || { echo "У зібраному сайті немає app.js (веб-версії месенджера)"; exit 1; }
           test -f _site/404.html || { echo "Немає 404.html: посилання .../ID/<число> не працюватимуть"; exit 1; }
+          test -f _site/download.html || { echo "Немає download.html (автозавантаження APK із Releases)"; exit 1; }
+          test -f _site/messenger-blox.js || { echo "Немає messenger-blox.js (вкладка KishkaBlox)"; exit 1; }
+          test -f _site/servers.json || { echo "Немає servers.json (список основного й запасних серверів)"; exit 1; }
           ls -la _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
